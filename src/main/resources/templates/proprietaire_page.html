@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Propriétaire</title>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
+	integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm"
+	crossorigin="anonymous">
+<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+	integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+	crossorigin="anonymous"></script>
+<script
+	src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"
+	integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+	crossorigin="anonymous"></script>
+<script
+	src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"
+	integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
+	crossorigin="anonymous"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+:root {
+	--primary-blue: #3498db;
+	--dark-blue: #2980b9;
+	--background: #f8f9fa;
+	--text-dark: #2c3e50;
+	--sidebar-width: 250px;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+	background-color: var(--background);
+}
+
+/* Top Navigation */
+.top-nav {
+	background: white;
+	padding: 1rem 2rem;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.logo {
+	font-size: 24px;
+	color: var(--text-dark);
+	font-weight: bold;
+}
+
+.logo span {
+	color: var(--primary-blue);
+}
+
+.user-info {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+/* Sidebar */
+.sidebar {
+	position: fixed;
+	left: 0;
+	top: 70px;
+	bottom: 0;
+	width: var(--sidebar-width);
+	background: white;
+	padding: 1.5rem;
+	box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+}
+
+.menu-item {
+	display: block;
+	padding: 1rem;
+	margin-bottom: 0.5rem;
+	border-radius: 8px;
+	color: var(--text-dark);
+	text-decoration: none;
+	transition: all 0.3s;
+	cursor: pointer;
+}
+
+.menu-item:hover {
+	background: var(--background);
+	color: var(--primary-blue);
+}
+
+.menu-item.active {
+	background: var(--primary-blue);
+	color: white;
+}
+
+/* Main Content */
+.main-content {
+	margin-left: var(--sidebar-width);
+	padding: 2rem;
+	min-height: calc(100vh - 70px);
+}
+
+.content-section {
+	background: white;
+	padding: 2rem;
+	border-radius: 10px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+	display: none;
+}
+
+.content-section.active {
+	display: block;
+}
+
+/* Table Styling */
+.data-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 1rem;
+}
+
+.data-table th, .data-table td {
+	padding: 1rem;
+	text-align: left;
+	border-bottom: 1px solid #eee;
+}
+
+.data-table th {
+	background: var(--background);
+}
+
+/* Delete Account Modal */
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.5);
+	display: none;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000;
+}
+
+.modal-content {
+	background: white;
+	padding: 2rem;
+	border-radius: 10px;
+	max-width: 500px;
+	text-align: center;
+}
+
+/* Responsive Design */
+@media ( max-width : 768px) {
+	.sidebar {
+		width: 100%;
+		position: static;
+		top: auto;
+	}
+	.main-content {
+		margin-left: 0;
+	}
+}
+
+.form-group.double {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+}
+</style>
+</head>
+<body>
+	<!-- Top Navigation -->
+<!-- 	<nav class="navbar fixed-top navbar-light bg-light"> -->
+  
+  <nav class="top-nav sticky-top">
+		<div class="logo">
+			<a th:href="@{/}" class="navbar-brand brand"><span>Tech</span>Repair</a>
+		</div>
+		<div class="user-info">
+			<span>Bienvenue, <span th:text="${proprie.prenom}"></span> </span> <i class="fas fa-user-circle"
+				style="font-size: 1.5rem; color: var(--primary-blue);"></i>
+		</div>
+	</nav>
+	
+
+	<!-- Sidebar Menu -->
+	<div class="sidebar">
+		<a class="menu-item active" data-target="reparateurs">Liste des
+			réparateurs</a> <a class="menu-item" data-target="ajouterReparateur">Ajouter
+			réparateur</a> <a class="menu-item" data-target="reparations">Liste
+			des réparations</a> <a class="menu-item" data-target="ajouterReparation">Ajouter
+			réparation</a> <a class="menu-item" data-target="recette">Recette</a> <a
+			class="menu-item" data-target="delete" id="deleteAccountBtn">Supprimer
+			Compte</a>
+	</div>
+
+	<!-- Main Content Sections -->
+	<main class="main-content">
+	
+		<!-- Liste des réparateurs -->
+		<div class="content-section active" id="reparateurs">
+			<h2>Réparateurs Associés</h2>
+			<table class="data-table">
+				<thead>
+					<tr>
+						<th>Nom</th>
+						<th>Prénom</th>
+						<th>Téléphone</th>
+						<th>Commission</th>
+						<th>Mot de passe</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+				<tr>
+						<td th:text="${proprie.nom}"></td>
+						<td th:text="${proprie.prenom}"></td>
+						<td th:text="${'0' + proprie.telephone}"></td>
+						<td th:text="${proprie.commission + ' %'}"></td>
+						<td th:text="${proprie.password}"></td>
+				</tr>
+					<tr th:each="reparateur:${listeReparateur}">
+						<td th:text="${reparateur.nom}"></td>
+						<td th:text="${reparateur.prenom}"></td>
+						<td th:text="${'0' + reparateur.telephone}"></td>
+						<td th:text="${reparateur.commission + ' %'}"></td>
+						<td th:text="${reparateur.password}"></td>
+						<td>
+    <a class="btn btn-primary"
+       th:href="@{/Proprietaire/editer_rep/{id}(id=${reparateur.id_p})}">
+        <i class="fas fa-edit"></i>
+    </a>
+    <a class="btn btn-danger"
+       th:href="@{/Proprietaire/supprimer_rep/{id}(id=${reparateur.id_p})}"
+       onclick="return confirm('Voulez vous supprimer?')">
+        <i class="fas fa-trash"></i>
+    </a>
+</td>
+
+					</tr>
+					<!-- Add more rows as needed -->
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Ajouter réparateur -->
+		<div class="content-section" id="ajouterReparateur">
+			<h2>Ajouter un Réparateur</h2>
+			<form th:action="@{/Proprietaire/add_reparateur}"
+				th:object="${reparateur}" method="post">
+				<div class="form-row">
+					<div class="form-group col-md-6">
+						<label>Nom</label> <input type="text" class="form-control"
+							th:field="*{nom}" placeholder="Nom" required>
+					</div>
+					<div class="form-group col-md-6">
+						<label>Prénom</label> <input type="text" class="form-control"
+							th:field="*{prenom}" placeholder="Prénom" required>
+					</div>
+				</div>
+
+				<div class="form-row">
+					<div class="form-group col-md-6">
+						<label>Téléphone</label> <input type="tel" class="form-control"
+							th:field="*{telephone}" placeholder="Téléphone" required>
+					</div>
+					<div class="form-group col-md-2">
+						<label>Commission (%)</label> <input type="number"
+							class="form-control" th:field="*{commission}"
+							placeholder="Commission (%)" min="0" max="100" step="0.1"
+							required>
+					</div>
+				</div>
+				<div class="form-row">
+				<div class="form-group col-md-6">
+					<label>Mot de passe</label> <input type="text" class="form-control"
+						th:field="*{password}" placeholder="Mot de passe" required>
+				</div>
+				</div>
+
+				<button type="submit" class="btn btn-primary" onclick="alert('Réparation ajouter avec succès')">Enregistrer</button>
+			</form>
+
+
+
+		</div>
+
+
+		<!-- Liste des réparations -->
+		<div class="content-section" id="reparations">
+			<h2>Historique des Réparations</h2>
+				<nav class="navbar navbar-light bg-light justify-content-between">
+    <div class="form-inline">
+        <label>Filtrer par:</label>
+
+        <select id="filterType" class="form-control">
+            <option value="">Type</option>
+            <option th:each="type : ${types}" th:value="${type}" th:text="${type}"></option>
+        </select>
+
+        <select id="filterMarque" class="form-control">
+            <option value="">Marque</option>
+            <option th:each="marque : ${marques}" th:value="${marque}" th:text="${marque}"></option>
+        </select>
+
+        <select id="filterModel" class="form-control">
+            <option value="">Modèle</option>
+            <option th:each="model : ${models}" th:value="${model}" th:text="${model}"></option>
+        </select>
+    </div>
+</nav>
+		
+			<table class="data-table">
+				<thead>
+					<tr>
+						<th>Code Suivi</th>
+						<th>Date</th>
+						<th>Client</th>
+						<th>Appareil</th>
+						<th>Réparateur</th>
+						<th>Avance</th>
+						<th>Coût</th>
+						<th>État</th>
+						<th>Éditer</th>
+					</tr>
+				</thead>
+				<tbody id="reparationsTableBody">
+					<tr th:each="reparation:${listeReparation}">
+						<td th:text="${reparation.appar.code_suivi}"></td>
+						<td th:text="${reparation.date_rep}"></td>
+						<td th:text="${reparation.appar.clt.cin}"></td>
+						<td
+							th:text="${reparation.appar.type + ' ' + reparation.appar.marque + ' ' + reparation.appar.model}"></td>
+						<td
+							th:text="${reparation.repa.prenom + ' ' + reparation.repa.nom}"></td>
+						<td th:text="${reparation.avance}"></td>
+						<td th:text="${reparation.cout}"></td>
+						
+						<td>
+						    <form th:action="@{/Proprietaire/updateEtat}" method="post">
+						        <input type="hidden" name="idReparation" th:value="${reparation.id_rep}"/>
+						        <select name="etat" class="form-control" onchange="this.form.submit()">
+						            <option th:selected="${reparation.appar.etat == 'en cours'}" value="en cours">En cours</option>
+						            <option th:selected="${reparation.appar.etat == 'terminé'}" value="terminé">Terminé</option>
+						            <option th:selected="${reparation.appar.etat == 'livré'}" value="livré">Livré</option>
+						        </select>
+						    </form>
+						</td>
+						<td><a class="btn btn-primary"
+       th:href="@{/Proprietaire/editer_reparation/{id}(id=${reparation.id_rep})}">
+        <i class="fas fa-edit"></i>
+    </a></td>
+						
+					</tr>
+					<tr th:each="reparation:${listeReparationAssocie}">
+						<td th:text="${reparation.appar.code_suivi}"></td>
+						<td th:text="${reparation.date_rep}"></td>
+						<td th:text="${reparation.appar.clt.cin}"></td>
+						<td
+							th:text="${reparation.appar.type + ' ' + reparation.appar.marque + ' ' + reparation.appar.model}"></td>
+						<td
+							th:text="${reparation.repa.prenom + ' ' + reparation.repa.nom}"></td>
+						<td th:text="${reparation.avance}"></td>
+						<td th:text="${reparation.cout}"></td>
+						
+						<td th:text="${reparation.appar.etat}"></td>		
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- ajouter réparation -->
+		<div class="content-section" id="ajouterReparation">
+
+			<h2>Ajouter une réparation</h2>
+			<form th:action="@{/Proprietaire/add_reparation}"
+				th:object="${reparation}" method="post">
+				<div class="form-row">
+				<div class="form-group col-md-6">
+						<label>Coût réparation</label> <input type="text" class="form-control"
+							th:field="*{cout}" placeholder="Marque" required>
+					</div>
+				</div>
+				<h4>Client Info</h4>
+				<div class="form-row">
+					<div class="form-group col-md-4">
+						<label>CIN</label> <input type="text" class="form-control"
+							th:field="*{appar.clt.cin}" placeholder="CIN" required>
+					</div>
+					<div class="form-group col-md-4">
+						<label>Prénom</label> <input type="text" class="form-control"
+							th:field="*{appar.clt.prenom}" placeholder="Prénom" required>
+					</div>
+					<div class="form-group col-md-2">
+						<label>Avance</label> <input type="number" class="form-control"
+							th:field="*{avance}" placeholder="Prénom" required>
+					</div>
+				</div>
+
+				<h4>Appareil Info</h4>
+				<div class="form-row">
+					<div class="form-group col-md-6">
+						<label>IMEI</label> <input type="number" class="form-control"
+							th:field="*{appar.imei}" placeholder="IMEI" required>
+					</div>
+					<div class="form-group col-md-6">
+						<label>Type</label> <input type="text" class="form-control"
+							th:field="*{appar.type}" placeholder="Type" required>
+					</div>
+				</div>
+				<div class="form-row">
+					<div class="form-group col-md-6">
+						<label>Marque</label> <input type="text" class="form-control"
+							th:field="*{appar.marque}" placeholder="Marque" required>
+					</div>
+					<div class="form-group col-md-6">
+						<label>Modèle</label> <input type="text" class="form-control"
+							th:field="*{appar.model}" placeholder="Marque" required>
+					</div>
+				</div>
+				<button type="submit" class="btn btn-primary" onclick="alert('Réparation ajouter avec succès')">Enregistrer</button>
+			</form>
+
+
+
+
+		</div>
+
+		<!-- Recette -->
+<div class="content-section" id="recette">
+    <h2>Détails des Recettes</h2>
+    <form class="navbar navbar-light bg-light justify-content-between">
+    <div class="form-inline">
+        <label>Filtrer par:</label>
+        <select id="filterYear" class="form-control">
+            <option value="">Année</option>
+            <option th:each="year : ${years}" th:value="${year}" th:text="${year}"></option>
+        </select>
+
+        <select id="filterMonth" class="form-control">
+            <option value="">Mois</option>
+            <option th:each="month : ${months}" th:value="${month}" th:text="${month}"></option>
+        </select>
+        <input type="date" id="filterDay" class="form-control">
+        <button type="button" class="btn btn-primary">Filtre</button>
+    </div>
+</form>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>                    
+                    <th>Date</th>
+                    <th>Réparateur</th>
+                    <th>Montant</th>
+                    <th>Commission</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="reparation:${listeReparation}">
+                    <td th:text="${reparation.date_rep}"></td>
+                    <td th:text="${reparation.repa.prenom + ' ' + reparation.repa.nom}"></td>
+                    <td th:text="${reparation.cout + ' Dh'}"></td>
+                    <td th:text="${reparation.repa.commission}"></td>
+                    <td th:text="${(reparation.repa.commission / 100) * reparation.cout + ' Dh'}"></td>
+                </tr>
+                <tr th:each="reparation:${listeReparationAssocie}">
+                    <td th:text="${reparation.date_rep}"></td>
+                    <td th:text="${reparation.repa.prenom + ' ' + reparation.repa.nom}"></td>
+                    <td th:text="${reparation.cout + ' Dh'}"></td>
+                    <td th:text="${reparation.repa.commission}"></td>
+                    <td th:text="${(reparation.repa.commission / 100) * reparation.cout + ' Dh'}"></td>
+                </tr>
+            </tbody>
+            <tfoot>
+        <tr>
+            <td colspan="4"><strong>Total Revenue:</strong></td>
+            <td th:text="'= ' + ${#aggregates.sum(listeReparation.![repa.commission / 100 * cout])} + ' Dh'"></td>
+        </tr>
+    </tfoot>
+        </table>
+    </div>
+</div>
+	</main>
+
+	<!-- Delete Account Modal -->
+	<div class="modal-overlay" id="deleteModal">
+		<div class="modal-content">
+			<h3>Confirmer la suppression du compte</h3>
+			<p>Cette action est irréversible. Toutes vos données seront
+				supprimées.</p>
+			<div style="margin-top: 2rem;">
+				<button class="cancel-btn">Annuler</button>
+				<button class="delete-btn" th:href="@{/Proprietaire/supprimer-compte/{id}(id=${proprie.id_p})}">Confirmer</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+        // Menu Navigation
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                
+                // Add active class to clicked
+                this.classList.add('active');
+                document.getElementById(this.dataset.target).classList.add('active');
+            });
+        });
+
+        // Delete Account Modal
+        const deleteBtn = document.getElementById('deleteAccountBtn');
+        const modal = document.getElementById('deleteModal');
+        const cancelBtn = document.querySelector('.cancel-btn');
+
+        deleteBtn.addEventListener('click', () => {
+            modal.style.display = 'flex';
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if(e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+</script>
+    
+</body>
+</html>

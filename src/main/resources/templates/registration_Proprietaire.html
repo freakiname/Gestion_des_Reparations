@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer Compte Propriétaire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --dark-blue: #2980b9;
+            --background: #f8f9fa;
+            --text-dark: #2c3e50;
+            --error-red: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            margin: 2rem;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            color: var(--text-dark);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo span {
+            color: var(--primary-blue);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 40px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .submit-btn {
+            background: var(--primary-blue);
+            color: white;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: var(--dark-blue);
+        }
+
+        .error-message {
+            color: var(--error-red);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .login-link a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .form-group.double {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>TechRepair</h1>
+            <span>Création Compte Propriétaire</span>
+        </div>
+
+        <form id="signupForm" th:action="@{/Proprietaire/register}" method="post" th:object="${proprie}">
+            <div class="form-group double">
+                <div>
+                    <label for="prenom">Prénom</label>
+                    <input type="text"  th:field="*{prenom}" required>
+                </div>
+                <div>
+                    <label for="nom">Nom</label>
+                    <input type="text" th:field="*{nom}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" th:field="*{email}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telephone">Téléphone</label>
+                <input type="tel" pattern="[0-9]{10}" th:field="*{telephone}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="adresse">Adresse</label>
+                <textarea rows="3" th:field="*{adresse}" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" required>
+                <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirmer mot de passe</label>
+                <input type="password" th:field="*{password}" required>
+                <span class="error-message" id="passwordError">Les mots de passe ne correspondent pas</span>
+            </div>
+
+            <button type="submit" class="submit-btn">Créer le compte</button>
+        </form>
+
+        <div class="login-link">
+            Déjà un compte? <a th:href="@{/Proprietaire/login}">Se connecter</a>
+        </div>
+    </div>
+
+    <script>
+        // Password toggle visibility
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#password');
+        
+        togglePassword.addEventListener('click', function() {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Password confirmation validation
+        const confirmPassword = document.getElementById('confirmPassword');
+        const passwordError = document.getElementById('passwordError');
+
+        confirmPassword.addEventListener('input', function() {
+            if(confirmPassword.value !== password.value) {
+                passwordError.style.display = 'block';
+                confirmPassword.style.borderColor = 'var(--error-red)';
+            } else {
+                passwordError.style.display = 'none';
+                confirmPassword.style.borderColor = '#e0e0e0';
+            }
+        });
+
+        // Form validation
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Check password match
+            if(password.value !== confirmPassword.value) {
+                passwordError.style.display = 'block';
+                confirmPassword.style.borderColor = 'var(--error-red)';
+                return;
+            }
+
+            // If all validations pass
+            alert('Compte créé avec succès!');
+            // window.location.href = 'dashboard-proprietaire.html';
+        });
+
+        // Phone number validation
+        document.getElementById('telephone').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>
