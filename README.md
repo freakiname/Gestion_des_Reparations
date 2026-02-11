@@ -78,25 +78,19 @@ java -jar target/projet_jee_4iir4-0.0.1-SNAPSHOT.jar
 
 ---
 
+## Captures d’écran
 
+### Page d’accueil
 
-### Aperçu
+![Page d’accueil](screenshots/home%20page.png)
 
-**Page d’accueil**
+### Tableau de bord Propriétaire
 
-![Page d’accueil](screenshots/01-accueil.png)
+![Tableau de bord Propriétaire](screenshots/proprietaire_table%20de%20bord.png)
 
-**Connexion Propriétaire**
+### Tableau de bord Réparateur
 
-![Connexion Propriétaire](screenshots/03-login-proprietaire.png)
-
-**Dashboard Propriétaire**
-
-![Dashboard Propriétaire](screenshots/04-dashboard-proprietaire.png)
-
-**Suivi d’état**
-
-![Suivi d’état](screenshots/07-suivi-etat.png)
+![Tableau de bord Réparateur](screenshots/reperateur_table%20de%20bord.png)
 
 ---
 
